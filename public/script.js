@@ -317,15 +317,13 @@ async function analyzeResume() {
     const res = await fetch('/api/analyze', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ prompt: buildPrompt(resume.slice(0, 15000), jd.slice(0, 8000)) })
+      body: JSON.stringify({ prompt: buildPrompt(resume.slice(0, 9000), jd.slice(0, 5000)) })
     });
 
     const data = await res.json();
     if (data.error) throw new Error(data.error.message || JSON.stringify(data.error));
 
-    let raw = '';
-    for (const b of (data.content || [])) if (b.type === 'text') raw += b.text;
-    raw = raw.replace(/```json|```/gi, '').trim();
+    let raw = (data.text || '').replace(/```json|```/gi, '').trim();
     const s = raw.indexOf('{'), e = raw.lastIndexOf('}');
     if (s < 0 || e < 0) throw new Error('Invalid JSON in response');
     const parsed = escapeAll(JSON.parse(raw.slice(s, e + 1)));

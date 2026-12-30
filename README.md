@@ -8,7 +8,7 @@
 
 ![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?style=for-the-badge&logo=node.js&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-4.21-000000?style=for-the-badge&logo=express&logoColor=white)
-![Claude AI](https://img.shields.io/badge/Claude_AI-Powered-D97706?style=for-the-badge&logo=anthropic&logoColor=white)
+![Groq](https://img.shields.io/badge/Groq-gpt--oss--120b-F55036?style=for-the-badge)
 ![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)
 
 </div>
@@ -57,7 +57,7 @@ resume-analyzer/
 ### Prerequisites
 
 - [Node.js](https://nodejs.org/) v20 or higher
-- An [Anthropic API key](https://console.anthropic.com/) (for Claude AI)
+- A free [Groq API key](https://console.groq.com/keys)
 
 ### 1. Clone the Repository
 
@@ -78,10 +78,10 @@ npm install
 cp .env.example .env
 ```
 
-Open `.env` and add your Anthropic API key:
+Open `.env` and add your Groq API key:
 
 ```env
-ANTHROPIC_API_KEY=sk-ant-your-actual-key-here
+GROQ_API_KEY=your-actual-key-here
 PORT=3000
 ```
 
@@ -114,7 +114,7 @@ Navigate to **[http://localhost:3000](http://localhost:3000)** 🎉
    | **Build Command** | `npm install` |
    | **Start Command** | `npm start` |
    | **Environment** | `Node` |
-5. Add environment variables: `ANTHROPIC_API_KEY` = your API key, and `TRUST_PROXY` = `1`
+5. Add environment variables: `GROQ_API_KEY` = your API key, and `TRUST_PROXY` = `1`
 6. Click **Deploy** → Render shows the address of your live app
 
 ### Other Hosting Options
@@ -143,7 +143,7 @@ Navigate to **[http://localhost:3000](http://localhost:3000)** 🎉
 |-------|-----------|
 | **Frontend** | HTML5, CSS3, Vanilla JavaScript |
 | **Backend** | Node.js, Express.js |
-| **AI Engine** | Anthropic Claude API |
+| **AI Engine** | OpenAI gpt-oss-120b, hosted by Groq |
 | **PDF Parsing** | PDF.js (client-side) |
 | **Fonts** | Inter, JetBrains Mono (Google Fonts) |
 | **Design** | Dark Emerald Glassmorphism |
@@ -156,6 +156,7 @@ Navigate to **[http://localhost:3000](http://localhost:3000)** 🎉
 - `.env` excluded from Git via `.gitignore`
 - All API requests proxied through Express server, which fixes the model and limits each visitor to 30 requests per 15 minutes
 - AI output is escaped before it is shown
+- Resume text is sent to Groq for analysis, so remove your phone number and address first if you prefer
 
 ---
 

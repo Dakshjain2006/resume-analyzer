@@ -1,7 +1,7 @@
 {
   "name": "resumeiq-resume-analyzer",
   "version": "1.0.0",
-  "description": "AI-powered resume analyzer with review, ATS scan, and improvement modes — powered by Claude API",
+  "description": "AI-powered resume analyzer with review, ATS scan, and improvement modes — powered by Groq",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -17,7 +17,7 @@
     "analyzer",
     "ats",
     "ai",
-    "claude",
+    "groq",
     "career"
   ],
   "author": "Daksh Jain",
