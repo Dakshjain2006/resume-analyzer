@@ -4,9 +4,9 @@
 
 **Upload your resume and get instant AI-powered feedback — ATS scores, improvement tips, and professional review.**
 
-🌐 **[Live Demo](https://resume-analyzer.onrender.com)** · 📦 **[GitHub Repo](https://github.com/Dakshjain2006/resume-analyzer)**
+📦 **[GitHub Repo](https://github.com/Dakshjain2006/resume-analyzer)**
 
-![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?style=for-the-badge&logo=node.js&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?style=for-the-badge&logo=node.js&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-4.21-000000?style=for-the-badge&logo=express&logoColor=white)
 ![Claude AI](https://img.shields.io/badge/Claude_AI-Powered-D97706?style=for-the-badge&logo=anthropic&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)
@@ -56,7 +56,7 @@ resume-analyzer/
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) v18 or higher
+- [Node.js](https://nodejs.org/) v20 or higher
 - An [Anthropic API key](https://console.anthropic.com/) (for Claude AI)
 
 ### 1. Clone the Repository
@@ -114,8 +114,8 @@ Navigate to **[http://localhost:3000](http://localhost:3000)** 🎉
    | **Build Command** | `npm install` |
    | **Start Command** | `npm start` |
    | **Environment** | `Node` |
-5. Add environment variable: `ANTHROPIC_API_KEY` = your API key
-6. Click **Deploy** → Live at `https://resume-analyzer.onrender.com` 🚀
+5. Add environment variables: `ANTHROPIC_API_KEY` = your API key, and `TRUST_PROXY` = `1`
+6. Click **Deploy** → Render shows the address of your live app
 
 ### Other Hosting Options
 
@@ -154,7 +154,8 @@ Navigate to **[http://localhost:3000](http://localhost:3000)** 🎉
 
 - API key stored **server-side only** in `.env`
 - `.env` excluded from Git via `.gitignore`
-- All API requests proxied through Express server
+- All API requests proxied through Express server, which fixes the model and limits each visitor to 30 requests per 15 minutes
+- AI output is escaped before it is shown
 
 ---
 

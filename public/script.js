@@ -43,7 +43,14 @@ async function handleFile(file) {
         text += tc.items.map(it => it.str).join(' ') + '\n';
       }
       uploadedText = text.trim();
-    } catch { uploadedText = '[Error reading PDF]'; }
+    } catch { uploadedText = ''; }
+    if (!uploadedText) {
+      const banner = document.getElementById('error-banner');
+      banner.textContent = '⚠ Could not read text from this PDF. Paste your resume text instead.';
+      banner.style.display = 'block';
+      fileInput.value = '';
+      return;
+    }
   } else {
     uploadedText = await file.text();
   }
@@ -262,9 +269,9 @@ function renderImprove(d) {
       ${(d.weak_bullets||[]).map(b => `
         <div style="margin-bottom:16px;padding:12px;background:rgba(255,255,255,0.02);border:1px solid var(--glass-border);border-radius:8px;">
           <div style="font-size:0.78rem;color:var(--accent-red);font-weight:600;margin-bottom:4px;">BEFORE</div>
-          <div style="font-size:0.85rem;color:var(--text-muted);margin-bottom:8px;">${escHtml(b.original)}</div>
+          <div style="font-size:0.85rem;color:var(--text-muted);margin-bottom:8px;">${b.original}</div>
           <div style="font-size:0.78rem;color:var(--accent);font-weight:600;margin-bottom:4px;">AFTER</div>
-          <div style="font-size:0.85rem;color:var(--text-primary);margin-bottom:6px;">${escHtml(b.improved)}</div>
+          <div style="font-size:0.85rem;color:var(--text-primary);margin-bottom:6px;">${b.improved}</div>
           <div style="font-size:0.78rem;color:var(--accent-blue);font-style:italic;">↳ ${b.reason}</div>
         </div>`).join('')}
     </div>
@@ -282,6 +289,17 @@ function renderImprove(d) {
     </div>`;
 }
 
+// Text from the AI is escaped before it goes into the page, so it can never
+// run as HTML. This covers every string in the parsed answer.
+function escapeAll(value) {
+  if (typeof value === 'string') return escHtml(value);
+  if (Array.isArray(value)) return value.map(escapeAll);
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [escHtml(k), escapeAll(v)]));
+  }
+  return value;
+}
+
 function escHtml(s) { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 
 // ═══════════════════════════════════════
@@ -291,6 +309,7 @@ async function analyzeResume() {
   const resume = document.getElementById('resume-input').value.trim();
   if (!resume) { shakeBtn(); return; }
   const jd = document.getElementById('jd-input').value.trim();
+  const mode = currentMode; // the user may switch mode while waiting
   document.getElementById('analyze-btn').disabled = true;
   startLoading();
 
@@ -298,11 +317,7 @@ async function analyzeResume() {
     const res = await fetch('/api/analyze', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 2000,
-        messages: [{ role: 'user', content: buildPrompt(resume.slice(0, 4000), jd.slice(0, 1500)) }]
-      })
+      body: JSON.stringify({ prompt: buildPrompt(resume.slice(0, 15000), jd.slice(0, 8000)) })
     });
 
     const data = await res.json();
@@ -313,16 +328,16 @@ async function analyzeResume() {
     raw = raw.replace(/```json|```/gi, '').trim();
     const s = raw.indexOf('{'), e = raw.lastIndexOf('}');
     if (s < 0 || e < 0) throw new Error('Invalid JSON in response');
-    const parsed = JSON.parse(raw.slice(s, e + 1));
+    const parsed = escapeAll(JSON.parse(raw.slice(s, e + 1)));
 
     stopLoading();
     const ra = document.getElementById('result-area');
-    ra.innerHTML = currentMode === 'review' ? renderReview(parsed)
-                 : currentMode === 'ats'    ? renderATS(parsed)
+    ra.innerHTML = mode === 'review' ? renderReview(parsed)
+                 : mode === 'ats'    ? renderATS(parsed)
                  :                            renderImprove(parsed);
     ra.style.display = 'block';
     document.getElementById('out-dot').className = 'out-dot active';
-    document.getElementById('out-status').textContent = `${currentMode} complete`;
+    document.getElementById('out-status').textContent = `${mode} complete`;
   } catch (err) {
     stopLoading();
     const eb = document.getElementById('error-banner');
